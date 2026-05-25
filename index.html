@@ -932,15 +932,29 @@ function showSuccess() {
 
   console.log('📋 Lead Data:', leadData);
 
-  // Push to Google Sheet
-  fetch('https://script.google.com/macros/s/AKfycbxBk-HdbnGubZRQ3KP62QMUYy-SDqEZzuBR6ND3Gu-ziA984Isv4CZuVCqRGzV3Uyl1ww/exec', {
-    method: 'POST',
-    body: JSON.stringify(leadData),
-    redirect: 'follow'
-  })
-  .then(res => res.text())
-  .then(result => console.log('✅ Sheet response:', result))
-  .catch(err => console.error('❌ Sheet error:', err));
+  // Push to Google Sheet via hidden form
+  var iframe = document.createElement('iframe');
+  iframe.name = 'sheet-iframe';
+  iframe.style.display = 'none';
+  document.body.appendChild(iframe);
+
+  var form = document.createElement('form');
+  form.method = 'POST';
+  form.action = 'https://script.google.com/macros/s/AKfycbxBk-HdbnGubZRQ3KP62QMUYy-SDqEZzuBR6ND3Gu-ziA984Isv4CZuVCqRGzV3Uyl1ww/exec';
+  form.target = 'sheet-iframe';
+
+  Object.entries(leadData).forEach(function(pair) {
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = pair[0];
+    input.value = pair[1];
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+  setTimeout(function() { iframe.remove(); }, 5000);
 }
 
 // ── Reset ──
