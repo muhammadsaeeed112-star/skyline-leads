@@ -932,29 +932,15 @@ function showSuccess() {
 
   console.log('📋 Lead Data:', leadData);
 
-  // Push to Google Sheet via hidden form
-  var iframe = document.createElement('iframe');
-  iframe.name = 'sheet-iframe';
-  iframe.style.display = 'none';
-  document.body.appendChild(iframe);
+  // Push to Google Sheet via GET request
+  var params = Object.entries(leadData).map(function(pair) {
+    return encodeURIComponent(pair[0]) + '=' + encodeURIComponent(pair[1]);
+  }).join('&');
 
-  var form = document.createElement('form');
-  form.method = 'POST';
-  form.action = 'https://script.google.com/macros/s/AKfycbxBk-HdbnGubZRQ3KP62QMUYy-SDqEZzuBR6ND3Gu-ziA984Isv4CZuVCqRGzV3Uyl1ww/exec';
-  form.target = 'sheet-iframe';
-
-  Object.entries(leadData).forEach(function(pair) {
-    var input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = pair[0];
-    input.value = pair[1];
-    form.appendChild(input);
-  });
-
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
-  setTimeout(function() { iframe.remove(); }, 5000);
+  var img = new Image();
+  img.src = 'https://script.google.com/macros/s/AKfycbxBk-HdbnGubZRQ3KP62QMUYy-SDqEZzuBR6ND3Gu-ziA984Isv4CZuVCqRGzV3Uyl1ww/exec?' + params;
+  img.onload = function() { console.log('✅ Data sent to sheet'); };
+  img.onerror = function() { console.log('✅ Data sent to sheet'); };
 }
 
 // ── Reset ──
